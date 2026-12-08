@@ -1,17 +1,79 @@
-# Hi, I'm Stav
+<a href="https://stavfernandes.dev">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/header-night.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/header-day.svg">
+    <img alt="Stav Fernandes, AI Product Engineer. Agentic systems with a human touch." src="./assets/header-day.svg" width="100%">
+  </picture>
+</a>
 
-I teach developers how to work with AI without losing their judgment.
+<br>
 
-Most AI content shows you the 80% that almost works. I focus on the 20% that closes the gap — judgment, tooling, and real-world craft around Claude Code, Codex, and the Vercel AI SDK.
+<p align="center">
+  I build agentic systems with a human touch: agents that do the work we need,
+  with interfaces that make people feel good using them.
+</p>
 
-## What I'm building
+<p align="center">
+  Right now I'm at Carbon AI, looking after the frontend app and the design system,
+  and helping build our agents.
+</p>
 
-- **devtake studio** — build short-form technical content in public
-- **Craft of AI** — free structured lessons, launching soon
-- My hub site: [stavfernandes.dev](https://stavfernandes.dev)
+<p align="center">
+  I love what I do. I enjoy a challenge, I like to learn and push myself,
+  and I embrace failure: learn from it, then make something out of it.
+</p>
 
-## Where to find me
+<br>
 
-- YouTube: [Code with Stav](https://www.youtube.com/@codewithstav)
-- X: [@stavfernandes](https://x.com/stavfernandes)
-- LinkedIn: [stavfernandes](https://www.linkedin.com/in/stavfernandes)
+<h3 align="center">What I value</h3>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/values-night.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/values-day.svg">
+    <img alt="Creativity, teamwork, freedom, work ethic, embracing failure." src="./assets/values-day.svg" width="100%">
+  </picture>
+</p>
+
+<h3 align="center">In the garden</h3>
+
+<p align="center">
+  <a href="https://stavfernandes.dev"><b>stavfernandes.dev</b></a><br>
+  <sub>My home on the web. The painted garden follows London's sun, from first light to night.</sub>
+</p>
+
+<p align="center">
+  <a href="https://stavfernandes.dev/work/stillstar"><b>Stillstar</b></a><br>
+  <sub>A calmer daily astrology app. UI, UX, code and product, from nothing to TestFlight and App Review.</sub>
+</p>
+
+<p align="center">
+  <a href="https://stavfernandes.dev/blog"><b>Writing</b></a> and <a href="https://www.youtube.com/@CodewithStav"><b>videos</b></a><br>
+  <sub>Agentic workflows, Claude Code, Codex, the Vercel AI SDK and Next.js, explained visually.</sub>
+</p>
+
+<br>
+
+<p align="center">
+  <sub>TypeScript · React · Next.js · Tailwind · Motion · Three.js · Vercel AI SDK · Claude Code · Codex</sub>
+</p>
+
+<br>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/footer-night.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/footer-day.svg">
+    <img alt="Always open to good opportunities. Say hello." src="./assets/footer-day.svg" width="70%">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://stavfernandes.dev">Website</a>
+  &nbsp;·&nbsp;
+  <a href="https://www.linkedin.com/in/stavfernandes24/">LinkedIn</a>
+  &nbsp;·&nbsp;
+  <a href="https://www.youtube.com/@CodewithStav">YouTube</a>
+  &nbsp;·&nbsp;
+  <a href="https://x.com/stavfernandes">X</a>
+</p>
