@@ -33,6 +33,106 @@ def painting_b64(name, width=1600, q=78):
     return base64.b64encode(buf.getvalue()).decode()
 
 
+LIFE = os.environ.get('LIFE', os.path.join(SITE, 'life.webp'))
+_ATLAS = None
+
+
+def sprite(name, w, frames=1, frame=0):
+    """One creature from the site's painted atlas, as a webp data URI sized w wide."""
+    global _ATLAS
+    if _ATLAS is None:
+        import re
+        src = open(os.path.join(os.path.dirname(LIFE), '..', '..', '..', '..', 'components', 'home', 'garden-life.ts')).read()
+        _ATLAS = {m.group(1): tuple(map(float, m.groups()[1:5]))
+                  for m in re.finditer(r'"([a-z-]+)": \[([\d.]+), ([\d.]+), ([\d.]+), ([\d.]+), \d\]', src)}
+    im = Image.open(LIFE); W, H = im.size
+    u0, v0, u1, v1 = _ATLAS[name]
+    x0, x1 = u0 * W, u1 * W; fw = (x1 - x0) / frames
+    c = im.crop((round(x0 + fw * frame), round(v0 * H), round(x0 + fw * (frame + 1)), round(v1 * H)))
+    c = c.crop(c.getbbox())
+    h = c.height * w / c.width
+    c = c.resize((round(w * 2), round(h * 2)), Image.LANCZOS)
+    buf = io.BytesIO(); c.save(buf, 'WEBP', quality=82, method=6)
+    return 'data:image/webp;base64,' + base64.b64encode(buf.getvalue()).decode(), h
+
+
+def img(name, w, frames=1, frame=0, cls='', rot=0):
+    uri, h = sprite(name, w, frames, frame)
+    r = f' transform="rotate({rot})"' if rot else ''
+    c = f' class="{cls}"' if cls else ''
+    return f'<image{c}{r} x="{-w / 2:.1f}" y="{-h / 2:.1f}" width="{w}" height="{h:.1f}" href="{uri}"/>'
+
+
+def flipbook(name, w, frames, period):
+    out = []
+    for k in range(frames):
+        d = -(frames - k) * period / frames
+        out.append(f'<g class="fr{frames}" style="animation-duration:{period}s;animation-delay:{d:.2f}s">{img(name, w, frames, k)}</g>')
+    return ''.join(out)
+
+
+def mover(path, dur, inner, begin=0, keypoints=None, rotate=None):
+    kp = ''
+    if keypoints:
+        kp = f' keyPoints="{keypoints[0]}" keyTimes="{keypoints[1]}" calcMode="linear"'
+    rot = f' rotate="{rotate}"' if rotate else ''
+    return (f'<g>{inner}<animateMotion dur="{dur}s" begin="{begin}s" repeatCount="indefinite" path="{path}"{kp}{rot}/></g>')
+
+
+def creatures(theme, PY):
+    o = []
+    # koi, under the surface in the open water, slow loops
+    koi_op = '.82' if theme == 'day' else '.6'
+    o.append(f'<g opacity="{koi_op}">' + mover('M650 440 A92 13 0 1 0 466 440 A92 13 0 1 0 650 440', 28,
+             f'<g class="swim">{img("koi-kohaku", 30, rot=90)}</g>', rotate='auto') + '</g>')
+    o.append(f'<g opacity="{koi_op}">' + mover('M690 428 A70 9 0 1 1 830 428 A70 9 0 1 1 690 428', 22,
+             f'<g class="swim" style="animation-delay:-.6s">{img("koi-gold", 26, rot=90)}</g>', begin=-7, rotate='auto') + '</g>')
+    # a grey heron standing in the shallows by the left shore
+    o.append(f'<g transform="translate(246 384)"><g class="perch" style="animation-duration:9s">{img("heron", 30)}</g></g>')
+    rings = [(520, 441, 0), (760, 431, 4.5), (395, 446, 8)]
+    o.append(''.join(f'<ellipse class="ring" cx="{x}" cy="{y}" rx="16" ry="3.2" style="animation-delay:{d}s"/>' for x, y, d in rings))
+    if theme == 'day':
+        # a red-crowned crane crosses the sky now and then
+        o.append(mover('M1290 262 C 980 236 640 282 -110 246', 44, flipbook('crane-fly', 84, 3, 1.1),
+                       begin=3, keypoints=('0;1;1', '0;.62;1')))
+        # a mandarin duck drifting across the lake
+        o.append(mover('M1250 414 C 900 420 500 412 -70 424', 80, f'<g class="bob">{img("duck", 46)}</g>', begin=-30))
+        # swallows hooking low over the water
+        o.append(mover('M1270 330 Q 860 450 560 372 T -90 336', 30, flipbook('swallows', 58, 2, .32),
+                       begin=12, keypoints=('0;1;1', '0;.3;1')))
+        # butterflies among the lotus, a dragonfly darting between pads
+        o.append(mover('M300 474 C 352 426 262 404 226 452 S 282 508 300 474', 15,
+                       f'<g class="flap">{img("butterfly-swallowtail", 38)}</g>'))
+        o.append(mover('M962 486 C 1010 448 1050 470 1030 500 S 930 520 962 486', 18,
+                       f'<g class="flap" style="animation-duration:.26s">{img("butterfly-white", 30)}</g>', begin=-5))
+        o.append(mover('M520 470 L604 452 L566 502 L478 484 Z', 12, img('dragonfly-red', 42),
+                       keypoints=('0;.25;.25;.5;.5;.75;.75;1;1', '0;.05;.25;.3;.5;.55;.75;.8;1')))
+    else:
+        o.append(mover('M1270 258 Q 900 330 700 252 T -90 270', 32, flipbook('bat', 56, 2, .22),
+                       begin=4, keypoints=('0;1;1', '0;.45;1')))
+        o.append(f'<g transform="translate(104 300)"><g class="perch">{img("owl", 26)}</g></g>')
+        o.append(mover('M1079 352 C 1104 352 1104 376 1079 376 C 1054 376 1054 352 1079 352', 7,
+                       f'<g class="flap" style="animation-duration:.34s">{img("moth", 30)}</g>'))
+    return ''.join(o)
+
+
+LIFE_CSS = """
+.fr2,.fr3{animation:fr3 step-end infinite;opacity:0}.fr2{animation-name:fr2}
+@keyframes fr3{0%{opacity:1}33.33%,100%{opacity:0}}
+@keyframes fr2{0%{opacity:1}50%,100%{opacity:0}}
+.flap{animation:flap .3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes flap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.28)}}
+.swim{animation:swim 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes swim{0%,100%{transform:skewY(-5deg)}50%{transform:skewY(5deg)}}
+.bob{animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(1.5px)}}
+.perch{animation:perch 6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes perch{0%,86%,100%{transform:none}90%{transform:rotate(-6deg)}95%{transform:rotate(4deg)}}
+.ring{fill:none;stroke:var(--ringc);stroke-width:1;opacity:0;transform-box:fill-box;transform-origin:center;animation:ring 12s ease-out infinite}
+@keyframes ring{0%{opacity:0;transform:scale(.3)}4%{opacity:.8}30%,100%{opacity:0;transform:scale(2.2)}}
+"""
+
+
 def seal_group(t, x, y, size, cls='seal'):
     k = size / 24
     carve = ''.join(f'<path d="{d}" fill="none" stroke="var(--bg)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>' for d in SEAL_CARVE)
@@ -102,7 +202,7 @@ def header(theme):
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Stav Fernandes, AI Product Engineer. Agentic systems with a human touch. A painted Japanese garden with Mount Fuji, a lotus pond and bamboo.">
 <style>
-svg{{--bg:transparent}}
+svg{{--bg:transparent;--ringc:{'#ffffff' if theme == 'day' else '#cfd8e6'}}}
 .name{{animation:write 2.2s cubic-bezier(.6,.05,.3,1) .2s both}}
 @keyframes write{{from{{clip-path:inset(0 100% 0 0)}}to{{clip-path:inset(0 0 0 0)}}}}
 .sub{{animation:rise 1.4s ease-out 1.4s both}}
@@ -120,6 +220,7 @@ svg{{--bg:transparent}}
 .sh{{stroke:{t["shimmer"]};stroke-width:1.4;stroke-linecap:round;opacity:0;animation:shimmer ease-in-out infinite}}
 @keyframes shimmer{{0%,100%{{opacity:0}}50%{{opacity:{'.75' if theme == 'day' else '.5'}}}}}
 {css_extra}
+{LIFE_CSS}
 {REDUCED}
 </style>
 <defs>
@@ -140,6 +241,7 @@ svg{{--bg:transparent}}
 <g class="paint"><image x="0" y="{PY}" width="{W}" height="{W * 768 / 2048:.0f}" preserveAspectRatio="xMidYMid slice" href="data:image/jpeg;base64,{img}"/></g>
 {mist}
 {''.join(lake)}
+{creatures(theme, PY)}
 {''.join(extra)}
 </g></g></g>
 <path class="name" fill="{t["ink"]}" d="{name_d}"/>
